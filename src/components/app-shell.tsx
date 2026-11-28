@@ -15,6 +15,7 @@ const links: { href: string; label: string; roles: Role[] }[] = [
   { href: "/dashboard/leads", label: "Calling list", roles: ["admin", "team_leader", "executive"] },
   { href: "/dashboard/team", label: "Team", roles: ["admin", "team_leader"] },
   { href: "/dashboard/projects", label: "Projects", roles: ["admin", "team_leader", "executive"] },
+  { href: "/dashboard/tasks", label: "To-do", roles: ["admin", "team_leader", "executive"] },
   { href: "/dashboard/users", label: "People", roles: ["admin"] },
   { href: "/dashboard/attendance", label: "Attendance", roles: ["admin"] },
   { href: "/dashboard/alerts", label: "Alerts", roles: ["admin"] },

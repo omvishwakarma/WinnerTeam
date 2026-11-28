@@ -26,3 +26,15 @@ export function formatClock(iso: string | null) {
   if (!iso) return "—";
   return CLOCK.format(new Date(iso));
 }
+
+const DAY_LABEL = new Intl.DateTimeFormat("en-IN", {
+  timeZone: "UTC",
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+});
+
+export function formatDay(day: string) {
+  const [year, month, date] = day.split("-").map(Number);
+  return DAY_LABEL.format(new Date(Date.UTC(year, month - 1, date)));
+}

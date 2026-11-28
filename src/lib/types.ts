@@ -3,6 +3,7 @@ export type LeadStatus = "new" | "interested" | "not_interested" | "visited";
 export type ProjectStatus = "active" | "upcoming" | "sold_out";
 export type ProjectType = "apartment" | "villa" | "plot" | "commercial";
 export type LeadSource = "capture" | "bulk";
+export type TaskStatus = "open" | "in_progress" | "done";
 
 export type SessionUser = {
   id: string;

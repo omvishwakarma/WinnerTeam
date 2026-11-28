@@ -1,4 +1,4 @@
-import type { LeadStatus, ProjectStatus, ProjectType, Role } from "@/lib/types";
+import type { LeadStatus, ProjectStatus, ProjectType, Role, TaskStatus } from "@/lib/types";
 
 export const ROLES: { id: Role; label: string }[] = [
   { id: "admin", label: "Admin" },
@@ -32,6 +32,12 @@ export const PROJECT_TYPES: { id: ProjectType; label: string }[] = [
   { id: "commercial", label: "Commercial" },
 ];
 
+export const TASK_STATUSES: { id: TaskStatus; label: string }[] = [
+  { id: "open", label: "To do" },
+  { id: "in_progress", label: "In progress" },
+  { id: "done", label: "Done" },
+];
+
 export function roleLabel(role: Role) {
   return ROLES.find((item) => item.id === role)?.label ?? role;
 }
@@ -46,4 +52,8 @@ export function projectStatusLabel(status: string) {
 
 export function projectTypeLabel(type: string) {
   return PROJECT_TYPES.find((item) => item.id === type)?.label ?? type;
+}
+
+export function taskStatusLabel(status: string) {
+  return TASK_STATUSES.find((item) => item.id === status)?.label ?? status;
 }
