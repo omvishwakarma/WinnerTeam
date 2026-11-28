@@ -9,6 +9,7 @@ import {
   scopeMatch,
   serializeLead,
 } from "@/lib/records";
+import { readLeadImage } from "@/lib/lead-image";
 import type { LeadStatus } from "@/lib/types";
 import { Lead } from "@/models/Lead";
 
@@ -91,6 +92,9 @@ export async function POST(request: Request) {
   const assignment = assignmentError(auth.user, assigneeId, context.people, context.scope);
   if (assignment) return fail(assignment);
 
+  const photo = readLeadImage(body?.image);
+  if (!photo.ok) return fail(photo.error);
+
   const created = await Lead.create({
     name,
     phone,
@@ -103,6 +107,8 @@ export async function POST(request: Request) {
     calls: [],
     callCount: 0,
     source: "capture",
+    image: photo.image,
+    hasImage: Boolean(photo.image),
     createdBy: auth.user.id,
   });
 

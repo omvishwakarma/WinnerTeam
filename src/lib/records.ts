@@ -72,6 +72,7 @@ type LeadLike = Pick<
   | "source"
   | "updatedAt"
 > & {
+  hasImage?: boolean;
   _id: mongoose.Types.ObjectId;
   interestedProject?: mongoose.Types.ObjectId | null;
   assignedTo?: mongoose.Types.ObjectId | null;
@@ -94,6 +95,7 @@ export function serializeLead(lead: LeadLike, names: Map<string, string>): LeadR
     callCount: lead.callCount || 0,
     lastCallAt: lead.lastCallAt ? new Date(lead.lastCallAt).toISOString() : null,
     source: lead.source as LeadSource,
+    hasImage: Boolean(lead.hasImage),
     updatedAt: new Date(lead.updatedAt).toISOString(),
   };
 }

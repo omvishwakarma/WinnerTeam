@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { StatusBadge } from "@/components/status-badge";
 import { Banner, Button, Field, Input, Modal, PageHeader, Select, TextArea } from "@/components/ui";
 import { CALL_OUTCOMES, STATUSES } from "@/lib/constants";
 import { api } from "@/lib/client-api";
 import { formatPhone, formatWhen, telHref } from "@/lib/format";
+import { readPhotoFile } from "@/lib/read-photo";
 import type { LeadRow, LeadStatus, ProjectRow, RemarkEntry, Role } from "@/lib/types";
 
 type Person = { id: string; name: string; role: Role; active: boolean };
@@ -176,9 +177,12 @@ export function LeadBoard({ role }: { role: Role }) {
         {leads.map((lead) => (
           <article key={lead.id} className="rounded-3xl border border-line bg-card p-4">
             <div className="flex items-start justify-between gap-3">
-              <div>
-                <h2 className="font-medium">{lead.name}</h2>
-                <p className="mt-1 text-sm text-ink/70">{formatPhone(lead.phone)}</p>
+              <div className="flex min-w-0 items-start gap-3">
+                <LeadPhoto id={lead.id} show={lead.hasImage} className="h-16 w-16" />
+                <div className="min-w-0">
+                  <h2 className="font-medium">{lead.name}</h2>
+                  <p className="mt-1 text-sm text-ink/70">{formatPhone(lead.phone)}</p>
+                </div>
               </div>
               <StatusBadge status={lead.status} />
             </div>
@@ -208,7 +212,12 @@ export function LeadBoard({ role }: { role: Role }) {
           <tbody>
             {leads.map((lead) => (
               <tr key={lead.id} className="border-b border-line last:border-0">
-                <td className="px-4 py-3 font-medium">{lead.name}</td>
+                <td className="px-4 py-3 font-medium">
+                  <span className="flex items-center gap-3">
+                    <LeadPhoto id={lead.id} show={lead.hasImage} className="h-10 w-10" />
+                    {lead.name}
+                  </span>
+                </td>
                 <td className="px-4 py-3">{formatPhone(lead.phone)}</td>
                 <td className="px-4 py-3">{lead.projectLabel || "—"}</td>
                 <td className="px-4 py-3">
@@ -339,6 +348,7 @@ function CallSheet({
     <Modal title={lead.name} subtitle="Dial, then record what the caller said." onClose={onClose}>
       <form onSubmit={save} className="grid gap-4">
         {error ? <Banner>{error}</Banner> : null}
+        <LeadPhoto id={lead.id} show={lead.hasImage} className="h-48 w-full" />
         <a
           href={telHref(lead.phone)}
           className="rounded-2xl bg-forest px-4 py-4 text-center text-lg font-medium text-white"
@@ -418,6 +428,15 @@ function CallSheet({
   );
 }
 
+function LeadPhoto({ id, show, className }: { id: string; show: boolean; className: string }) {
+  if (!show) return null;
+  return (
+    // Same-origin photo. The browser sends the session cookie; next/image would not add a useful optimization here.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={`/api/leads/${id}/image`} alt="" className={`shrink-0 rounded-2xl object-cover ${className}`} />
+  );
+}
+
 function AddLead({
   role,
   projects,
@@ -436,8 +455,28 @@ function AddLead({
   const [projectId, setProjectId] = useState("");
   const [remark, setRemark] = useState("");
   const [assignee, setAssignee] = useState(role === "team_leader" ? executives[0]?.id ?? "" : "");
+  const [image, setImage] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [reading, setReading] = useState(false);
+  const cameraRef = useRef<HTMLInputElement>(null);
+  const libraryRef = useRef<HTMLInputElement>(null);
+
+  async function onPhoto(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setReading(true);
+    setError("");
+    try {
+      setImage(await readPhotoFile(file));
+    } catch (caught) {
+      setImage("");
+      setError(caught instanceof Error ? caught.message : "That photo could not be read.");
+    } finally {
+      setReading(false);
+    }
+  }
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -451,6 +490,7 @@ function AddLead({
           phone,
           projectId,
           remark,
+          ...(image ? { image } : {}),
           ...(role === "executive" ? {} : { assignedToId: assignee }),
         }),
       });
@@ -497,7 +537,43 @@ function AddLead({
         <Field label="Remark">
           <TextArea value={remark} onChange={(event) => setRemark(event.target.value)} maxLength={500} />
         </Field>
-        <Button type="submit" disabled={saving}>
+        <div>
+          <p className="mb-1.5 text-sm font-medium text-ink">
+            Photo <span className="font-normal text-ink/50">optional</span>
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="soft" onClick={() => cameraRef.current?.click()} disabled={reading}>
+              Take photo
+            </Button>
+            <Button type="button" variant="ghost" onClick={() => libraryRef.current?.click()} disabled={reading}>
+              Choose image
+            </Button>
+            {image ? (
+              <Button type="button" variant="ghost" onClick={() => setImage("")} disabled={reading}>
+                Remove
+              </Button>
+            ) : null}
+          </div>
+          <input
+            ref={cameraRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            className="sr-only"
+            onChange={onPhoto}
+          />
+          <input ref={libraryRef} type="file" accept="image/*" className="sr-only" onChange={onPhoto} />
+          {image ? (
+            // Preview of a photo the user just picked. The stored copy is served from the app.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={image} alt="Selected lead photo" className="mt-3 h-40 w-full rounded-2xl object-cover" />
+          ) : (
+            <p className="mt-2 text-xs leading-5 text-ink/55">
+              {reading ? "Reading the photo…" : "On a phone, Take photo opens the camera."}
+            </p>
+          )}
+        </div>
+        <Button type="submit" disabled={saving || reading}>
           {saving ? "Saving…" : "Add lead"}
         </Button>
       </form>

@@ -67,7 +67,8 @@ export function DayCard({ userId: id }: { userId: string }) {
     load(id);
   }, [id]);
 
-  const action = !current.mine ? "login" : current.mine.logoutAt ? null : "logout";
+  const action =
+    current.mine === undefined ? null : current.mine === null ? "login" : current.mine.logoutAt ? null : "logout";
 
   return (
     <section className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-line bg-card p-5">
@@ -92,25 +93,26 @@ export function DayCard({ userId: id }: { userId: string }) {
         >
           {action === "login" ? "Log in for today" : "Log out for today"}
         </button>
-      ) : (
+      ) : current.mine?.logoutAt ? (
         <p className="rounded-full bg-moss px-4 py-2 text-sm font-medium text-forest">Day finished</p>
-      )}
+      ) : null}
     </section>
   );
 }
 
-export function DayPunch({ userId: id }: { userId: string }) {
+export function DayPunch({ userId: id, tone = "dark" }: { userId: string; tone?: "dark" | "light" }) {
   const current = useSyncExternalStore(subscribe, () => state, () => state);
 
   useEffect(() => {
     load(id);
   }, [id]);
 
-  const action = !current.mine ? "login" : current.mine.logoutAt ? null : "logout";
+  const action =
+    current.mine === undefined ? null : current.mine === null ? "login" : current.mine.logoutAt ? null : "logout";
 
   return (
     <div className="mt-4">
-      <p className="text-xs text-white/70">
+      <p className={`text-xs ${tone === "dark" ? "text-white/70" : "text-ink/65"}`}>
         {current.mine
           ? `In ${formatClock(current.mine.loginAt)}${current.mine.logoutAt ? ` · Out ${formatClock(current.mine.logoutAt)}` : ""}`
           : current.mine === null
@@ -122,12 +124,14 @@ export function DayPunch({ userId: id }: { userId: string }) {
           type="button"
           disabled={current.pending}
           onClick={() => punch(action)}
-          className="mt-2 w-full rounded-full bg-white px-3 py-2 text-sm font-medium text-forest disabled:opacity-60"
+          className={`mt-2 w-full rounded-full px-3 py-2 text-sm font-medium disabled:opacity-60 ${tone === "dark" ? "bg-white text-forest" : "bg-forest text-white"}`}
         >
           {action === "login" ? "Log in for today" : "Log out for today"}
         </button>
       ) : null}
-      {current.message ? <p className="mt-2 text-xs leading-5 text-white/75">{current.message}</p> : null}
+      {current.message ? (
+        <p className={`mt-2 text-xs leading-5 ${tone === "dark" ? "text-white/75" : "text-ink/65"}`}>{current.message}</p>
+      ) : null}
     </div>
   );
 }

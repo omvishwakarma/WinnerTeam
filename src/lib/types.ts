@@ -31,6 +31,7 @@ export type LeadRow = {
   callCount: number;
   lastCallAt: string | null;
   source: LeadSource;
+  hasImage: boolean;
   updatedAt: string;
 };
 

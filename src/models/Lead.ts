@@ -26,6 +26,8 @@ export interface ILead {
   callCount: number;
   lastCallAt: Date | null;
   source: LeadSource;
+  image: string;
+  hasImage: boolean;
   createdBy: mongoose.Types.ObjectId;
   createdAt: Date;
   updatedAt: Date;
@@ -71,6 +73,8 @@ const LeadSchema = new Schema<ILead>(
     callCount: { type: Number, default: 0 },
     lastCallAt: { type: Date, default: null },
     source: { type: String, enum: ["capture", "bulk"], default: "capture" },
+    image: { type: String, default: "", select: false },
+    hasImage: { type: Boolean, default: false },
     createdBy: { type: Schema.Types.ObjectId, ref: "User", required: true },
   },
   { timestamps: true },
@@ -79,4 +83,8 @@ const LeadSchema = new Schema<ILead>(
 LeadSchema.index({ assignedTo: 1, status: 1 });
 LeadSchema.index({ phone: 1 });
 
-export const Lead = mongoose.models.Lead || mongoose.model<ILead>("Lead", LeadSchema);
+if (process.env.NODE_ENV !== "production" && mongoose.models.Lead) {
+  mongoose.deleteModel("Lead");
+}
+
+export const Lead = mongoose.model<ILead>("Lead", LeadSchema);
