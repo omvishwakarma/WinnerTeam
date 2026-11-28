@@ -1,20 +1,5 @@
-const CACHE = "winners-team-v2";
+const CACHE = "winners-team-v3";
 const PRECACHE = ["/icons/icon-192.png", "/icons/icon-512.png", "/winners-team-logo.png"];
-
-const OFFLINE = `<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Winner's Team</title>
-  </head>
-  <body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#f3efe6;color:#1c1915;font-family:sans-serif;padding:24px">
-    <main style="max-width:28rem">
-      <h1 style="font-size:2rem;margin-bottom:0.5rem">You're offline</h1>
-      <p>Winner's Team needs a connection to load leads. Open the app again when you're back online.</p>
-    </main>
-  </body>
-</html>`;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(PRECACHE)));
@@ -75,17 +60,17 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith("/_next") || url.pathname.startsWith("/api")) return;
-
-  if (request.mode === "navigate") {
-    event.respondWith(fetch(request).catch(() => new Response(OFFLINE, { headers: { "Content-Type": "text/html" } })));
-    return;
-  }
+  // Leave pages, data requests, and Next.js itself to the network.
+  // Intercepting those made the app load the same screen again and again.
+  if (request.mode === "navigate") return;
+  if (request.headers.has("RSC") || request.headers.has("Next-Router-Prefetch") || request.headers.has("Next-Url")) return;
+  if (url.pathname.startsWith("/_next") || url.pathname.startsWith("/api") || url.pathname === "/sw.js") return;
+  if (!(url.pathname.startsWith("/icons/") || url.pathname.endsWith(".png"))) return;
 
   event.respondWith(
     fetch(request)
       .then((response) => {
-        if (response.ok && (url.pathname.startsWith("/icons/") || url.pathname.endsWith(".png"))) {
+        if (response.ok) {
           const copy = response.clone();
           caches.open(CACHE).then((cache) => cache.put(request, copy));
         }

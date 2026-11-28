@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
+import { DayPunch } from "@/components/day-punch";
 import { InstallApp } from "@/components/install-app";
 import { Logo } from "@/components/logo";
 import { NotificationToggle } from "@/components/notification-toggle";
@@ -15,6 +16,7 @@ const links: { href: string; label: string; roles: Role[] }[] = [
   { href: "/dashboard/team", label: "Team", roles: ["admin", "team_leader"] },
   { href: "/dashboard/projects", label: "Projects", roles: ["admin", "team_leader", "executive"] },
   { href: "/dashboard/users", label: "People", roles: ["admin"] },
+  { href: "/dashboard/attendance", label: "Attendance", roles: ["admin"] },
   { href: "/dashboard/alerts", label: "Alerts", roles: ["admin"] },
   { href: "/dashboard/upload", label: "Bulk upload", roles: ["admin"] },
 ];
@@ -64,6 +66,7 @@ export function AppShell({
         <p className="truncate text-sm font-medium text-white">{user.name}</p>
         <p className="truncate text-xs text-white/60">{user.email}</p>
         <p className="mt-1 text-xs text-white/80">{roleLabel(user.role)}</p>
+        {user.role === "admin" ? null : <DayPunch userId={user.id} />}
         <NotificationToggle />
         <InstallApp tone="dark" />
         <button

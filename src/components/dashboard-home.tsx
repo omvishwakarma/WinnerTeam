@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { DayCard } from "@/components/day-punch";
 import { StatusBadge } from "@/components/status-badge";
 import { Banner, PageHeader } from "@/components/ui";
 import { STATUSES } from "@/lib/constants";
@@ -23,7 +24,7 @@ const intro: Record<Role, string> = {
   executive: "Call each number, then mark interested, not interested, or visited.",
 };
 
-export function DashboardHome({ name, role }: { name: string; role: Role }) {
+export function DashboardHome({ id, name, role }: { id: string; name: string; role: Role }) {
   const [stats, setStats] = useState<Stats | null>(null);
   const [leads, setLeads] = useState<LeadRow[]>([]);
   const [error, setError] = useState("");
@@ -58,6 +59,15 @@ export function DashboardHome({ name, role }: { name: string; role: Role }) {
   return (
     <div>
       <PageHeader eyebrow="Overview" title={`Hello, ${name.split(" ")[0]}`} text={intro[role]} />
+      {role === "admin" ? (
+        <Link href="/dashboard/attendance" className="mb-6 block rounded-3xl border border-line bg-card p-5">
+          <p className="text-xs font-medium uppercase tracking-[0.16em] text-copper">Today</p>
+          <h2 className="mt-1 font-serif text-2xl">Attendance</h2>
+          <p className="mt-1 text-sm text-ink/70">See who logged in and who logged out today.</p>
+        </Link>
+      ) : (
+        <DayCard userId={id} />
+      )}
       {error ? <Banner>{error}</Banner> : null}
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map((card) => (

@@ -5,7 +5,7 @@ export async function api<T>(url: string, init?: RequestInit): Promise<T> {
   }
   const response = await fetch(url, { ...init, headers });
   const data = (await response.json().catch(() => ({}))) as { error?: string };
-  if (response.status === 401 && typeof window !== "undefined") {
+  if (response.status === 401 && typeof window !== "undefined" && window.location.pathname !== "/") {
     // Full navigation clears in-memory state once the session cookie is gone.
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign("/");

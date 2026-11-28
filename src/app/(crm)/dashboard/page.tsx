@@ -7,5 +7,5 @@ export const metadata = { title: "Overview" };
 export default async function DashboardPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/");
-  return <DashboardHome name={user.name} role={user.role} />;
+  return <DashboardHome id={user.id} name={user.name} role={user.role} />;
 }

@@ -30,12 +30,6 @@ export async function proxy(request: NextRequest) {
     return response;
   }
 
-  if (pathname === "/" && valid) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/dashboard";
-    return NextResponse.redirect(url);
-  }
-
   return NextResponse.next();
 }
 
