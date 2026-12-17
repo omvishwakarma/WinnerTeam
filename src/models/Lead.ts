@@ -19,6 +19,9 @@ export interface ILead {
   status: LeadStatus;
   interestedProject: mongoose.Types.ObjectId | null;
   projectLabel: string;
+  budget: string;
+  email: string;
+  location: string;
   assignedTo: mongoose.Types.ObjectId | null;
   remark: string;
   remarks: IRemark[];
@@ -28,7 +31,7 @@ export interface ILead {
   source: LeadSource;
   image: string;
   hasImage: boolean;
-  createdBy: mongoose.Types.ObjectId;
+  createdBy: mongoose.Types.ObjectId | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -66,16 +69,19 @@ const LeadSchema = new Schema<ILead>(
     },
     interestedProject: { type: Schema.Types.ObjectId, ref: "Project", default: null },
     projectLabel: { type: String, default: "" },
+    budget: { type: String, default: "" },
+    email: { type: String, default: "" },
+    location: { type: String, default: "" },
     assignedTo: { type: Schema.Types.ObjectId, ref: "User", default: null },
     remark: { type: String, default: "" },
     remarks: { type: [RemarkSchema], default: [] },
     calls: { type: [CallSchema], default: [] },
     callCount: { type: Number, default: 0 },
     lastCallAt: { type: Date, default: null },
-    source: { type: String, enum: ["capture", "bulk"], default: "capture" },
+    source: { type: String, enum: ["capture", "bulk", "form"], default: "capture" },
     image: { type: String, default: "", select: false },
     hasImage: { type: Boolean, default: false },
-    createdBy: { type: Schema.Types.ObjectId, ref: "User", required: true },
+    createdBy: { type: Schema.Types.ObjectId, ref: "User", default: null },
   },
   { timestamps: true },
 );

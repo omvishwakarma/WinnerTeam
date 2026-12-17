@@ -48,21 +48,31 @@ export function Button({
 const control =
   "w-full rounded-xl border border-line bg-white px-3 py-2.5 text-sm text-ink outline-none ring-forest/15 placeholder:text-ink/35 focus:border-forest focus:ring-4";
 
-export function Field({ label, children }: { label: string; children: ReactNode }) {
+export function Field({ label, required = false, children }: { label: string; required?: boolean; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-sm font-medium text-ink">{label}</span>
+      <span className="mb-1.5 block text-sm font-medium text-ink">
+        {label}
+        {required ? (
+          <span className="text-[#c5342a]" aria-hidden="true">
+            {" "}
+            *
+          </span>
+        ) : null}
+      </span>
       {children}
     </label>
   );
 }
 
-export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
-  return <input {...props} className={`${control} ${props.className ?? ""}`} />;
+const invalidControl = "!border-[#c5342a] ring-2 !ring-[#c5342a]/25 focus:!border-[#c5342a] focus:!ring-[#c5342a]/25";
+
+export function Input({ invalid = false, className = "", ...props }: InputHTMLAttributes<HTMLInputElement> & { invalid?: boolean }) {
+  return <input {...props} aria-invalid={invalid || undefined} className={`${control} ${invalid ? invalidControl : ""} ${className}`} />;
 }
 
-export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select {...props} className={`${control} ${props.className ?? ""}`} />;
+export function Select({ invalid = false, className = "", ...props }: SelectHTMLAttributes<HTMLSelectElement> & { invalid?: boolean }) {
+  return <select {...props} aria-invalid={invalid || undefined} className={`${control} ${invalid ? invalidControl : ""} ${className}`} />;
 }
 
 export function TextArea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {

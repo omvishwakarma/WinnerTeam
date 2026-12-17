@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { InstallApp } from "@/components/install-app";
 import { Logo } from "@/components/logo";
@@ -89,6 +90,12 @@ export function LoginForm() {
               {pending ? "Signing in…" : "Sign in"}
             </Button>
             <InstallApp />
+            <p className="text-center text-sm text-ink/60">
+              Looking for a home?{" "}
+              <Link href="/form" className="font-medium text-forest underline-offset-2 hover:underline">
+                Send your details
+              </Link>
+            </p>
           </div>
         </form>
       </section>

@@ -68,6 +68,9 @@ type LeadLike = Pick<
   | "status"
   | "remark"
   | "projectLabel"
+  | "budget"
+  | "email"
+  | "location"
   | "callCount"
   | "source"
   | "updatedAt"
@@ -90,6 +93,9 @@ export function serializeLead(lead: LeadLike, names: Map<string, string>): LeadR
     remark: lead.remark || "",
     projectId: lead.interestedProject ? String(lead.interestedProject) : null,
     projectLabel: lead.projectLabel || "",
+    budget: lead.budget || "",
+    email: lead.email || "",
+    location: lead.location || "",
     assignedToId,
     assignedToName: assignedToId ? names.get(assignedToId) || "Former user" : "Unassigned",
     callCount: lead.callCount || 0,

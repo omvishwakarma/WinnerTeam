@@ -187,6 +187,10 @@ export function LeadBoard({ role }: { role: Role }) {
               <StatusBadge status={lead.status} />
             </div>
             <p className="mt-3 text-sm">{lead.projectLabel || "No project yet"}</p>
+            {lead.email ? <p className="mt-1 text-sm text-ink/70">{lead.email}</p> : null}
+            {lead.location ? <p className="mt-1 text-sm text-ink/70">{lead.location}</p> : null}
+            {lead.budget ? <p className="mt-1 text-sm text-ink/70">Budget {lead.budget}</p> : null}
+            {lead.source === "form" ? <p className="mt-1 text-sm text-copper">Website form</p> : null}
             {role !== "executive" ? <p className="mt-1 text-sm text-ink/60">{lead.assignedToName}</p> : null}
             {lead.remark ? <p className="mt-2 text-sm text-ink/75">{lead.remark}</p> : null}
             <Button className="mt-4 w-full" onClick={() => setSheet(lead)}>
@@ -219,7 +223,13 @@ export function LeadBoard({ role }: { role: Role }) {
                   </span>
                 </td>
                 <td className="px-4 py-3">{formatPhone(lead.phone)}</td>
-                <td className="px-4 py-3">{lead.projectLabel || "—"}</td>
+                <td className="px-4 py-3">
+                  {lead.projectLabel || "—"}
+                  {lead.email ? <span className="mt-1 block text-ink/60">{lead.email}</span> : null}
+                  {lead.location ? <span className="mt-1 block text-ink/60">{lead.location}</span> : null}
+                  {lead.budget ? <span className="mt-1 block text-ink/60">Budget {lead.budget}</span> : null}
+                  {lead.source === "form" ? <span className="mt-1 block text-copper">Website form</span> : null}
+                </td>
                 <td className="px-4 py-3">
                   <StatusBadge status={lead.status} />
                 </td>
@@ -366,6 +376,10 @@ function CallSheet({
         <p className="text-xs text-ink/55">
           {calls === 1 ? "1 call" : `${calls} calls`} · last {formatWhen(lead.lastCallAt)}
         </p>
+        {lead.email ? <p className="text-sm">{lead.email}</p> : null}
+        {lead.location ? <p className="text-sm">{lead.location}</p> : null}
+        {lead.budget ? <p className="text-sm">Budget {lead.budget}</p> : null}
+        {lead.source === "form" ? <p className="text-sm text-copper">Came in from the website form.</p> : null}
         <div className="grid gap-2 sm:grid-cols-3">
           {CALL_OUTCOMES.map((item) => (
             <button

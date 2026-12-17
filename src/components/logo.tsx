@@ -9,10 +9,10 @@ export function Logo({
 }) {
   return (
     <Image
-      src="/winners-team-logo.png"
-      alt="Winner's Team"
-      width={1024}
-      height={512}
+      src="/gracelands-logo.png"
+      alt="Gracelands"
+      width={300}
+      height={117}
       priority={priority}
       className={className}
     />

@@ -46,7 +46,15 @@ export async function GET(request: Request) {
   }
   if (q) {
     const pattern = new RegExp(escapeRegex(q), "i");
-    filter.$or = [{ name: pattern }, { phone: pattern }, { projectLabel: pattern }, { remark: pattern }];
+    filter.$or = [
+      { name: pattern },
+      { phone: pattern },
+      { projectLabel: pattern },
+      { remark: pattern },
+      { budget: pattern },
+      { email: pattern },
+      { location: pattern },
+    ];
   }
 
   const total = await Lead.countDocuments(filter);

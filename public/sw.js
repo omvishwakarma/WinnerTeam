@@ -1,5 +1,5 @@
-const CACHE = "winners-team-v3";
-const PRECACHE = ["/icons/icon-192.png", "/icons/icon-512.png", "/winners-team-logo.png"];
+const CACHE = "winners-team-v4";
+const PRECACHE = ["/icons/icon-192.png", "/icons/icon-512.png", "/gracelands-logo.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(PRECACHE)));

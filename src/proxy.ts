@@ -6,6 +6,9 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const token = request.cookies.get(SESSION_COOKIE)?.value;
   const isLogin = pathname === "/api/auth/login";
+  const isPublicForm =
+    (pathname === "/api/public/leads" && request.method === "POST") ||
+    (pathname === "/api/public/projects" && request.method === "GET");
 
   let valid = false;
   if (token) {
@@ -16,7 +19,7 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  if (pathname.startsWith("/api") && !isLogin && !valid) {
+  if (pathname.startsWith("/api") && !isLogin && !isPublicForm && !valid) {
     const response = NextResponse.json({ error: "Please sign in again." }, { status: 401 });
     if (token) response.cookies.delete(SESSION_COOKIE);
     return response;
