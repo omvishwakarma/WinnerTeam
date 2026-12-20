@@ -1,9 +1,7 @@
-import mongoose from "mongoose";
 import { normalizePhone } from "@/lib/format";
 import { fail, ok } from "@/lib/http";
 import { dbConnect } from "@/lib/db";
 import { Lead } from "@/models/Lead";
-import { Project } from "@/models/Project";
 
 const hits = new Map<string, number[]>();
 
@@ -35,40 +33,21 @@ export async function POST(request: Request) {
 
   const name = typeof body?.name === "string" ? body.name.trim() : "";
   const phone = normalizePhone(typeof body?.phone === "string" ? body.phone : "");
-  const email = typeof body?.email === "string" ? body.email.trim().slice(0, 120) : "";
-  const location = typeof body?.location === "string" ? body.location.trim().slice(0, 80) : "";
   const budget = typeof body?.budget === "string" ? body.budget.trim().slice(0, 40) : "";
-  const projectId = typeof body?.projectId === "string" ? body.projectId : "";
 
   if (name.length < 2 || name.length > 80) return fail("Enter your name.");
   if (phone.length < 10 || phone.length > 15) return fail("Enter a valid phone number.");
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("Enter a valid email.");
-  if (location && !/^[\p{L}\p{N} .,\-/]+$/u.test(location)) return fail("Enter the location in a short line.");
   if (budget && !/^[\p{L}\p{N} .,\-/₹]+$/u.test(budget)) return fail("Enter the budget in a short line.");
 
   await dbConnect();
-
-  let interestedProject: mongoose.Types.ObjectId | null = null;
-  let projectLabel = "";
-  if (projectId) {
-    if (!mongoose.isValidObjectId(projectId)) return fail("Choose a project from the list.");
-    const project = await Project.findOne({ _id: projectId, status: { $in: ["active", "upcoming"] } })
-      .select("name")
-      .lean();
-    if (!project) return fail("Choose a project from the list.");
-    interestedProject = project._id;
-    projectLabel = project.name;
-  }
 
   await Lead.create({
     name,
     phone,
     status: "new",
-    interestedProject,
-    projectLabel,
+    interestedProject: null,
+    projectLabel: "",
     budget,
-    email,
-    location,
     assignedTo: null,
     remark: "",
     remarks: [],

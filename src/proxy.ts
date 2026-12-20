@@ -6,9 +6,7 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const token = request.cookies.get(SESSION_COOKIE)?.value;
   const isLogin = pathname === "/api/auth/login";
-  const isPublicForm =
-    (pathname === "/api/public/leads" && request.method === "POST") ||
-    (pathname === "/api/public/projects" && request.method === "GET");
+  const isPublicForm = pathname === "/api/public/leads" && request.method === "POST";
 
   let valid = false;
   if (token) {

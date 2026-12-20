@@ -1,25 +1,13 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
-import { Banner, Button, Field, Input, Select } from "@/components/ui";
+import { useState, type FormEvent } from "react";
+import { Banner, Button, Field, Input } from "@/components/ui";
 import { normalizePhone } from "@/lib/format";
-
-type ProjectOption = { id: string; name: string; city: string };
-
-function emailOk(value: string) {
-  const email = value.trim();
-  if (!email) return true;
-  return email.length <= 120 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-}
 
 export function PublicLeadForm() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
-  const [location, setLocation] = useState("");
-  const [projectId, setProjectId] = useState("");
   const [budget, setBudget] = useState("");
-  const [projects, setProjects] = useState<ProjectOption[]>([]);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const [sent, setSent] = useState(false);
@@ -28,26 +16,12 @@ export function PublicLeadForm() {
   const nameInvalid = tried && (name.trim().length < 2 || name.trim().length > 80);
   const phoneDigits = normalizePhone(phone);
   const phoneInvalid = tried && (phoneDigits.length < 10 || phoneDigits.length > 15);
-  const emailInvalid = tried && !emailOk(email);
-
-  useEffect(() => {
-    let cancel = false;
-    fetch("/api/public/projects")
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data: { projects?: ProjectOption[] } | null) => {
-        if (!cancel && data?.projects) setProjects(data.projects);
-      })
-      .catch(() => undefined);
-    return () => {
-      cancel = true;
-    };
-  }, []);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
     setTried(true);
     const digits = normalizePhone(phone);
-    if (name.trim().length < 2 || digits.length < 10 || digits.length > 15 || !emailOk(email)) {
+    if (name.trim().length < 2 || digits.length < 10 || digits.length > 15) {
       setError("Check the fields marked in red.");
       return;
     }
@@ -61,9 +35,6 @@ export function PublicLeadForm() {
         body: JSON.stringify({
           name,
           phone,
-          email,
-          location,
-          projectId,
           budget,
           company: company instanceof HTMLInputElement ? company.value : "",
         }),
@@ -115,35 +86,6 @@ export function PublicLeadForm() {
             required
             invalid={phoneInvalid}
           />
-        </Field>
-        <Field label="Email">
-          <Input
-            type="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            autoComplete="email"
-            invalid={emailInvalid}
-          />
-        </Field>
-        <Field label="Location">
-          <Input
-            value={location}
-            onChange={(event) => setLocation(event.target.value)}
-            autoComplete="address-level2"
-            maxLength={80}
-            placeholder="Noida"
-          />
-        </Field>
-        <Field label="Project">
-          <Select value={projectId} onChange={(event) => setProjectId(event.target.value)}>
-            <option value="">No preference</option>
-            {projects.map((project) => (
-              <option key={project.id} value={project.id}>
-                {project.name}
-                {project.city ? ` · ${project.city}` : ""}
-              </option>
-            ))}
-          </Select>
         </Field>
         <Field label="Budget">
           <Input
