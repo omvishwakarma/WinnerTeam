@@ -11,7 +11,10 @@
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
+    "exceljs": "^4.4.0",
     "jose": "^6.2.18",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
     "mongoose": "^9.13.1",
     "next": "16.4.6",
     "papaparse": "^5.7.1",

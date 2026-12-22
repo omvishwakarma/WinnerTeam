@@ -1,12 +1,11 @@
-import mongoose from "mongoose";
-import { escapeRegex, normalizePhone } from "@/lib/format";
+import { normalizePhone } from "@/lib/format";
 import { fail, ok, requireUser } from "@/lib/http";
+import { leadListFilter } from "@/lib/lead-query";
 import {
   assignmentError,
   isStatus,
   leadContext,
   resolveProject,
-  scopeMatch,
   serializeLead,
 } from "@/lib/records";
 import { readLeadImage } from "@/lib/lead-image";
@@ -18,47 +17,14 @@ export async function GET(request: Request) {
   if (!auth.user) return auth.response;
 
   const url = new URL(request.url);
-  const q = url.searchParams.get("q")?.trim() ?? "";
-  const status = url.searchParams.get("status") ?? "all";
-  const projectId = url.searchParams.get("projectId") ?? "all";
-  const assignee = url.searchParams.get("assignee") ?? "all";
   const page = Math.max(1, Number(url.searchParams.get("page") || "1") || 1);
   const pageSize = Math.min(100, Math.max(1, Number(url.searchParams.get("pageSize") || "25") || 25));
+  const listed = await leadListFilter(url, auth.user);
+  if (!listed.ok) return fail(listed.error, listed.status);
+  if (listed.empty) return ok({ leads: [], total: 0, page, pageSize });
 
-  const { names, scope } = await leadContext(auth.user);
-  const filter: Record<string, unknown> = { ...scopeMatch(scope) };
-
-  if (status !== "all") {
-    if (!isStatus(status)) return fail("Choose a valid status.");
-    filter.status = status;
-  }
-  if (projectId !== "all") {
-    if (!mongoose.isValidObjectId(projectId)) return ok({ leads: [], total: 0, page, pageSize });
-    filter.interestedProject = new mongoose.Types.ObjectId(projectId);
-  }
-  if (assignee === "unassigned") {
-    if (auth.user.role !== "admin") return fail("Only an admin can view unassigned leads.", 403);
-    filter.assignedTo = null;
-  } else if (assignee !== "all") {
-    if (!mongoose.isValidObjectId(assignee)) return ok({ leads: [], total: 0, page, pageSize });
-    if (scope && !scope.includes(assignee)) return ok({ leads: [], total: 0, page, pageSize });
-    filter.assignedTo = new mongoose.Types.ObjectId(assignee);
-  }
-  if (q) {
-    const pattern = new RegExp(escapeRegex(q), "i");
-    filter.$or = [
-      { name: pattern },
-      { phone: pattern },
-      { projectLabel: pattern },
-      { remark: pattern },
-      { budget: pattern },
-      { email: pattern },
-      { location: pattern },
-    ];
-  }
-
-  const total = await Lead.countDocuments(filter);
-  const leads = await Lead.find(filter)
+  const total = await Lead.countDocuments(listed.filter);
+  const leads = await Lead.find(listed.filter)
     .select("-remarks -calls")
     .sort({ updatedAt: -1 })
     .skip((page - 1) * pageSize)
@@ -66,7 +32,7 @@ export async function GET(request: Request) {
     .lean();
 
   return ok({
-    leads: leads.map((lead) => serializeLead(lead, names)),
+    leads: leads.map((lead) => serializeLead(lead, listed.names)),
     total,
     page,
     pageSize,

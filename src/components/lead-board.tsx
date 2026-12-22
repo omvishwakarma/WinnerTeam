@@ -31,6 +31,7 @@ export function LeadBoard({ role }: { role: Role }) {
   const [sheet, setSheet] = useState<LeadRow | null>(null);
   const [adding, setAdding] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [exporting, setExporting] = useState("");
 
   const executives = people.filter((person) => person.role === "executive" && person.active);
 
@@ -66,6 +67,7 @@ export function LeadBoard({ role }: { role: Role }) {
         projectId,
         assignee,
         page: String(page),
+        pageSize: String(pageSize),
       });
       setLoading(true);
       api<{ leads: LeadRow[]; total: number; pageSize: number }>(`/api/leads?${params.toString()}`)
@@ -87,7 +89,7 @@ export function LeadBoard({ role }: { role: Role }) {
       cancel = true;
       window.clearTimeout(handle);
     };
-  }, [query, status, projectId, assignee, page, refreshKey]);
+  }, [query, status, projectId, assignee, page, pageSize, refreshKey]);
 
   function patchLead(next: LeadRow) {
     setLeads((current) => current.map((lead) => (lead.id === next.id ? next : lead)));
@@ -97,6 +99,36 @@ export function LeadBoard({ role }: { role: Role }) {
   const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const to = Math.min(page * pageSize, total);
   const pages = Math.max(1, Math.ceil(total / pageSize));
+
+  async function exportLeads(format: "xlsx" | "pdf") {
+    setExporting(format);
+    setError("");
+    try {
+      const params = new URLSearchParams({ q: query, status, projectId, assignee, format });
+      const response = await fetch(`/api/leads/export?${params.toString()}`);
+      if (response.status === 401) {
+        // Full navigation clears in-memory state once the session cookie is gone.
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+        window.location.assign("/");
+        return;
+      }
+      if (!response.ok) {
+        const data = (await response.json().catch(() => ({}))) as { error?: string };
+        throw new Error(data.error || "Could not export the leads.");
+      }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = format === "pdf" ? "leads.pdf" : "leads.xlsx";
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Could not export the leads.");
+    } finally {
+      setExporting("");
+    }
+  }
 
   return (
     <div>
@@ -171,6 +203,21 @@ export function LeadBoard({ role }: { role: Role }) {
             ))}
           </Select>
         )}
+      </div>
+
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <p className="rounded-2xl border border-line bg-card px-4 py-2 text-sm">
+          <span className="font-medium text-ink">{loading ? "—" : total}</span>
+          <span className="text-ink/65"> {total === 1 ? "lead" : "leads"}</span>
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="ghost" disabled={Boolean(exporting) || total === 0} onClick={() => exportLeads("xlsx")}>
+            {exporting === "xlsx" ? "Preparing…" : "Export Excel"}
+          </Button>
+          <Button variant="ghost" disabled={Boolean(exporting) || total === 0} onClick={() => exportLeads("pdf")}>
+            {exporting === "pdf" ? "Preparing…" : "Export PDF"}
+          </Button>
+        </div>
       </div>
 
       <div className="grid gap-3 md:hidden">
@@ -251,7 +298,25 @@ export function LeadBoard({ role }: { role: Role }) {
       ) : null}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-ink/65">
         <p>{loading ? "Loading leads…" : `Showing ${from}–${to} of ${total}`}</p>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="flex items-center gap-2">
+            <span>Show</span>
+            <span className="w-24">
+              <Select
+                value={String(pageSize)}
+                onChange={(event) => {
+                  setPageSize(Number(event.target.value));
+                  setPage(1);
+                }}
+                aria-label="Leads per page"
+              >
+              <option value="10">10</option>
+              <option value="25">25</option>
+              <option value="50">50</option>
+                <option value="100">100</option>
+              </Select>
+            </span>
+          </label>
           <Button variant="ghost" disabled={page <= 1} onClick={() => setPage((current) => current - 1)}>
             Previous
           </Button>
